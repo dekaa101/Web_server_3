@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+// Главная страница (приветствие)
+Route::get('/', function () {
+    return view('main');
+})->name('home');
+
+// Страница "О нас"
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
+
+// Страница "Контакты": массив данных передаётся в представление методом view
+Route::get('/contacts', function () {
+    $contacts = [
+        ['title' => 'Адрес',   'value' => 'г. Москва, ул. Примерная, д. 1'],
+        ['title' => 'Телефон', 'value' => '+7 (900) 000-00-00', 'link' => 'tel:+79000000000'],
+        ['title' => 'Email',   'value' => 'info@example.com',   'link' => 'mailto:info@example.com'],
+        ['title' => 'Telegram','value' => '@example',            'link' => 'https://t.me/example'],
+        ['title' => 'Режим работы', 'value' => 'Пн–Пт, 9:00–18:00'],
+    ];
+
+    return view('contacts', ['contacts' => $contacts]);
+})->name('contacts');
