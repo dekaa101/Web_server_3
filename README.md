@@ -1,23 +1,8 @@
-# Серверная веб-разработка
+Когда модератор создаёт статью, Laravel сохраняет её в базе и ставит событие NewArticleEvent в очередь. Воркер забирает событие и отправляет его в открытый канал articles сервиса Pusher Channels. В браузере Laravel Echo получает событие, а Vue показывает всплывающее уведомление с названием статьи и ссылкой.
+1. ArticleController.php → store() — после сохранения статьи вызываем event(new NewArticleEvent($article)). Так мы передаём созданную статью в событие. [Контроллер (line 57)](app/Http/Controllers/ArticleController.php#L57)
+2. NewArticleEvent.php — ShouldBroadcast указывает Laravel, что событие нужно отправить через вещание. broadcastOn() возвращает открытый канал articles, а broadcastWith() передаёт ID, название и ссылку на статью. Открытый канал позволяет получать уведомления и гостям. [Класс события](app/Events/NewArticleEvent.php)
+3. .env и config/broadcasting.php — BROADCAST_CONNECTION=pusher выбирает Pusher. Сервер использует ключи приложения из .env, чтобы отправить событие в нужный канал. [Настройки вещания](config/broadcasting.php)
+4. bootstrap.js и App.vue — bootstrap.js подключает Laravel Echo к Pusher. App.vue слушает NewArticleEvent в канале articles, берёт данные из event.article и показывает уведомление со ссылкой и кнопкой «Закрыть». [Подключение Echo](resources/js/bootstrap.js) · [Компонент Vue](resources/js/components/App.vue)
+5. app.js и layouts/app.blade.php — Blade подключает сборку Vite через @vite, а app.js монтирует Vue-компонент в элемент #article-notifications. Поэтому уведомление может появиться на любой странице с этим общим шаблоном. [Точка входа](resources/js/app.js) · [Общий шаблон](resources/views/layouts/app.blade.php)
 
-Для каждой работы создана отдельная ветка. Чтобы открыть проект локально, выполните `git switch lab1` с нужным номером.
-
-- [Лабораторная №1 — Макет Blade](https://github.com/dekaa101/Web_server_3/tree/lab1)
-- [Лабораторная №2 — Список новостей](https://github.com/dekaa101/Web_server_3/tree/lab2)
-- [Лабораторная №3 — Форма регистрации](https://github.com/dekaa101/Web_server_3/tree/lab3)
-- [Лабораторная №4 — Модель и миграция статей](https://github.com/dekaa101/Web_server_3/tree/lab4)
-- [Лабораторная №5 — Управление новостями](https://github.com/dekaa101/Web_server_3/tree/lab5)
-- [Лабораторная №6 — Регистрация и вход](https://github.com/dekaa101/Web_server_3/tree/lab6)
-- [Лабораторная №7 — Роли и права доступа](https://github.com/dekaa101/Web_server_3/tree/lab7)
-- [Лабораторная №8 — Письма модератору](https://github.com/dekaa101/Web_server_3/tree/lab8)
-- [Лабораторная №9 — Модерация комментариев](https://github.com/dekaa101/Web_server_3/tree/lab9)
-- [Лабораторная №10 — Очереди заданий](https://github.com/dekaa101/Web_server_3/tree/lab10)
-- [Лабораторная №11 — Оповещения в реальном времени](https://github.com/dekaa101/Web_server_3/tree/lab11)
-- [Лабораторная №12 — Уведомления читателей](https://github.com/dekaa101/Web_server_3/tree/lab12)
-- [Лабораторная №13 — Кеширование](https://github.com/dekaa101/Web_server_3/tree/lab13)
-- [Лабораторная №14 — Планировщик и статистика](https://github.com/dekaa101/Web_server_3/tree/lab14)
-- [Лабораторная №15 — REST API](https://github.com/dekaa101/Web_server_3/tree/lab15)
-
-## Настройка
-
-Скопируйте .env.example в .env и задайте свои параметры. Установите зависимости через composer install и создайте ключ командой php artisan key:generate. Для работ с SQLite создайте пустой файл database/database.sqlite и выполните php artisan migrate --seed. Начиная с №7 перед заполнением базы укажите MODERATOR_EMAIL и MODERATOR_PASSWORD. Для работ с package-lock.json выполните npm ci и npm run build. Запустите сервер командой php artisan serve.
+Перед запуском сидера укажите свои MODERATOR_EMAIL и MODERATOR_PASSWORD в .env.
