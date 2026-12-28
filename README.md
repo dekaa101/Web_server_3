@@ -1,23 +1,22 @@
-# Серверная веб-разработка
+## ЛР8 — письмо модератору о новой статье
 
-Для каждой работы создана отдельная ветка. Чтобы открыть проект локально, выполните `git switch lab1` с нужным номером.
+**Цель задания:** когда модератор сохраняет новую статью на сайте, Laravel отправляет письмо с названием статьи, датой и ссылкой.
 
-- [Лабораторная №1 — Макет Blade](https://github.com/dekaa101/Web_server_3/tree/lab1)
-- [Лабораторная №2 — Список новостей](https://github.com/dekaa101/Web_server_3/tree/lab2)
-- [Лабораторная №3 — Форма регистрации](https://github.com/dekaa101/Web_server_3/tree/lab3)
-- [Лабораторная №4 — Модель и миграция статей](https://github.com/dekaa101/Web_server_3/tree/lab4)
-- [Лабораторная №5 — Управление новостями](https://github.com/dekaa101/Web_server_3/tree/lab5)
-- [Лабораторная №6 — Регистрация и вход](https://github.com/dekaa101/Web_server_3/tree/lab6)
-- [Лабораторная №7 — Роли и права доступа](https://github.com/dekaa101/Web_server_3/tree/lab7)
-- [Лабораторная №8 — Письма модератору](https://github.com/dekaa101/Web_server_3/tree/lab8)
-- [Лабораторная №9 — Модерация комментариев](https://github.com/dekaa101/Web_server_3/tree/lab9)
-- [Лабораторная №10 — Очереди заданий](https://github.com/dekaa101/Web_server_3/tree/lab10)
-- [Лабораторная №11 — Оповещения в реальном времени](https://github.com/dekaa101/Web_server_3/tree/lab11)
-- [Лабораторная №12 — Уведомления читателей](https://github.com/dekaa101/Web_server_3/tree/lab12)
-- [Лабораторная №13 — Кеширование](https://github.com/dekaa101/Web_server_3/tree/lab13)
-- [Лабораторная №14 — Планировщик и статистика](https://github.com/dekaa101/Web_server_3/tree/lab14)
-- [Лабораторная №15 — REST API](https://github.com/dekaa101/Web_server_3/tree/lab15)
+### Что требовалось и что мы сделали
 
-## Настройка
+1. **Настроить отправку через SMTP.** В `lab8/.env` указали сервер `smtp.mail.ru`, порт `465` и защищённое подключение `smtps`. Laravel использует эти параметры, чтобы подключиться к почтовому серверу.
+2. **Создать пароль для внешнего приложения.** В настройках ящика Mail.ru создали отдельный пароль для отправки писем. В `MAIL_USERNAME` указали адрес этого ящика, а в `MAIL_PASSWORD` — пароль приложения. По этим данным Laravel авторизуется на сервере Mail.ru.
+3. **Указать отправителя и получателя.** `MAIL_FROM_ADDRESS` задаёт адрес в поле «От кого», `MAIL_FROM_NAME` — видимое имя отправителя, а `MODERATOR_EMAIL` — адрес получателя. В задании указан отправитель `test@mospolytech.ru`. В рабочей настройке мы использовали `"${MAIL_USERNAME}"`, чтобы отправлять с подключённого ящика Mail.ru. Письмо приходит на твой Gmail.
+4. **Создать класс письма и передать в него статью.** В `app/Mail/NewArticleMail.php` сделали класс `NewArticleMail`. Его конструктор принимает объект `Article`. Метод `build()` задаёт тему письма и выбирает Blade-шаблон. Это класс, для которого в задании указана команда `php artisan make:mail NewArticleMail`.
+5. **Сверстать письмо.** В `resources/views/mail/new-article.blade.php` сделали HTML-шаблон. Blade берёт из переданной статьи её название и дату, а через `route('articles.show', $article)` формирует ссылку на страницу новости.
+6. **Отправить письмо после сохранения статьи.** В `ArticleController::store()` сначала проверяем введённые данные, затем сохраняем статью через `Article::create($data)`. После этого вызываем `Mail::to(...)->send(new NewArticleMail($article))`. К этому моменту у статьи уже есть ID, поэтому ссылка в письме ведёт на сохранённую новость. В ЛР8 отправка происходит прямо во время запроса, а в ЛР10 мы перенесли её в очередь.
 
-Скопируйте .env.example в .env и задайте свои параметры. Установите зависимости через composer install и создайте ключ командой php artisan key:generate. Для работ с SQLite создайте пустой файл database/database.sqlite и выполните php artisan migrate --seed. Начиная с №7 перед заполнением базы укажите MODERATOR_EMAIL и MODERATOR_PASSWORD. Для работ с package-lock.json выполните npm ci и npm run build. Запустите сервер командой php artisan serve.
+### Что такое SMTP
+
+Правильное сокращение — **SMTP**, от *Simple Mail Transfer Protocol*. Это протокол **отправки электронной почты**. В нашей лабораторной Laravel формирует письмо, подключается к SMTP-серверу Mail.ru и передаёт ему письмо с адресом получателя. Mail.ru принимает его и пересылает в Gmail.
+
+
+
+**Как это объяснить на защите:** «После сохранения статьи контроллер передаёт её в `NewArticleMail`. Laravel собирает письмо из Blade-шаблона и через SMTP Mail.ru отправляет его на адрес модератора из `.env`».
+
+Перед запуском сидера укажите свои MODERATOR_EMAIL и MODERATOR_PASSWORD в .env.
