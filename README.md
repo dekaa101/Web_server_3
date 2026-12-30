@@ -1,23 +1,21 @@
-# Серверная веб-разработка
+# Домашнее задание №3. Комментарии к статьям
 
-Для каждой работы создана отдельная ветка. Чтобы открыть проект локально, выполните `git switch lab1` с нужным номером.
+## Запуск из корня ветки hw3
 
-- [Лабораторная №1 — Макет Blade](https://github.com/dekaa101/Web_server_3/tree/lab1)
-- [Лабораторная №2 — Список новостей](https://github.com/dekaa101/Web_server_3/tree/lab2)
-- [Лабораторная №3 — Форма регистрации](https://github.com/dekaa101/Web_server_3/tree/lab3)
-- [Лабораторная №4 — Модель и миграция статей](https://github.com/dekaa101/Web_server_3/tree/lab4)
-- [Лабораторная №5 — Управление новостями](https://github.com/dekaa101/Web_server_3/tree/lab5)
-- [Лабораторная №6 — Регистрация и вход](https://github.com/dekaa101/Web_server_3/tree/lab6)
-- [Лабораторная №7 — Роли и права доступа](https://github.com/dekaa101/Web_server_3/tree/lab7)
-- [Лабораторная №8 — Письма модератору](https://github.com/dekaa101/Web_server_3/tree/lab8)
-- [Лабораторная №9 — Модерация комментариев](https://github.com/dekaa101/Web_server_3/tree/lab9)
-- [Лабораторная №10 — Очереди заданий](https://github.com/dekaa101/Web_server_3/tree/lab10)
-- [Лабораторная №11 — Оповещения в реальном времени](https://github.com/dekaa101/Web_server_3/tree/lab11)
-- [Лабораторная №12 — Уведомления читателей](https://github.com/dekaa101/Web_server_3/tree/lab12)
-- [Лабораторная №13 — Кеширование](https://github.com/dekaa101/Web_server_3/tree/lab13)
-- [Лабораторная №14 — Планировщик и статистика](https://github.com/dekaa101/Web_server_3/tree/lab14)
-- [Лабораторная №15 — REST API](https://github.com/dekaa101/Web_server_3/tree/lab15)
+1. Выполните composer install и скопируйте .env.example в .env.
+2. Задайте MODERATOR_EMAIL и MODERATOR_PASSWORD в .env. Создайте пустой файл database/database.sqlite.
+3. Выполните php artisan key:generate и php artisan migrate --seed.
+4. Запустите php artisan serve --port=8033 и откройте http://127.0.0.1:8033/articles.
 
-## Настройка
+## Реализация
 
-Скопируйте .env.example в .env и задайте свои параметры. Установите зависимости через composer install и создайте ключ командой php artisan key:generate. Для работ с SQLite создайте пустой файл database/database.sqlite и выполните php artisan migrate --seed. Начиная с №7 перед заполнением базы укажите MODERATOR_EMAIL и MODERATOR_PASSWORD. Для работ с package-lock.json выполните npm ci и npm run build. Запустите сервер командой php artisan serve.
+- Миграция создаёт таблицу `comments` с текстом и ссылками на статью и автора. Внешний ключ `article_id` настроен на каскадное удаление.
+- Модель `Article` имеет связь `hasMany` с комментариями, а `Comment` использует `belongsTo` для статьи и автора.
+- `CommentFactory` создаёт тестовые комментарии. При заполнении базы сидер добавляет по два комментария к пяти статьям.
+- `ArticleController::show()` показывает комментарии под статьёй. `CommentController` обрабатывает добавление, открытие формы редактирования, сохранение изменений и удаление. Добавлять комментарии могут вошедшие пользователи. Редактировать и удалять комментарий могут его автор и модератор.
+
+## Проверка
+
+1. Зарегистрируйтесь, войдите и откройте статью. Оставьте комментарий, измените его и удалите.
+2. Войдите другим пользователем и откройте ту же статью. Управление чужими комментариями доступно модератору.
+3. Оставьте новый комментарий. Войдите как модератор с данными из `.env` и удалите тестовую статью. Связанные комментарии удалятся из базы вместе с ней.
